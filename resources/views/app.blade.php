@@ -758,7 +758,8 @@
                 margin: 0 auto;
                 box-sizing: border-box;
             }
-            .vui-tfa-pin-group {
+            .vui-tfa-pin-group,
+            .vui-tfa-pin-form .ville-form-field {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -797,7 +798,6 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 

@@ -143,18 +143,31 @@ ville.Class.define("vuiapp.pages.settings.TwoFactor", {
     __pinInput: null,
     __modalError: null,
 
-    _csrfToken() {
-      if (typeof document === "undefined") return "";
+    _csrfHeaders() {
+      const routing = ville.core.Init.getApplication()?.getRouting?.();
+      if (routing && typeof routing.getCsrfHeaders === "function") {
+        return routing.getCsrfHeaders();
+      }
+      if (typeof document === "undefined") return {};
+      if (document.cookie) {
+        const xsrfMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        if (xsrfMatch) {
+          return { "X-XSRF-TOKEN": decodeURIComponent(xsrfMatch[1]) };
+        }
+      }
       const meta = document.querySelector('meta[name="csrf-token"]');
-      return meta ? meta.getAttribute("content") || "" : "";
+      const token = meta ? meta.getAttribute("content") : null;
+      return token ? { "X-CSRF-TOKEN": token } : {};
     },
 
     async _fetchJson(url, method = "GET", body = null) {
-      const headers = {
-        Accept: "application/json",
-        "X-Requested-With": "XMLHttpRequest",
-        "X-CSRF-TOKEN": this._csrfToken()
-      };
+      const headers = Object.assign(
+        {
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        this._csrfHeaders()
+      );
       const opts = { method, headers, credentials: "same-origin" };
       if (body !== null) {
         headers["Content-Type"] = "application/json";
@@ -237,15 +250,32 @@ ville.Class.define("vuiapp.pages.settings.TwoFactor", {
       });
       secretBox.add(secretHeading, this.__secretLabel);
 
-      const pinGroup = new ville.ui.core.Box("div");
-      pinGroup.addClass("vui-tfa-pin-group");
-      const pinLbl = new ville.ui.basic.Label("6-Digit Verification Code");
-      pinLbl.setStyles({ fontSize: "0.84rem", fontWeight: "500" });
+      const pinForm = new ville.ui.form.Form();
 
       this.__pinInput = new ville.ui.form.PinInput(6, {
         type: "number",
         placeholder: "·"
       });
+      pinForm.add(this.__pinInput, "6-Digit Verification Code", null, "code");
+
+      const btnCancel = new ville.ui.form.Button("Cancel").set({
+        variant: "outline"
+      });
+      btnCancel.setSize("sm");
+      btnCancel.addListener("execute", () => this.__setupModal.close("cancel"));
+      pinForm.addButton(btnCancel, { type: "button" });
+
+      const btnConfirm = new ville.ui.form.Button("Confirm").set({
+        variant: "filled"
+      });
+      btnConfirm.setSize("sm");
+      pinForm.addButton(btnConfirm, { type: "submit" });
+
+      const pinFormRenderer = new ville.ui.form.renderer.Single(pinForm, {
+        buttonAlign: "end"
+      });
+      pinFormRenderer.addClass("vui-tfa-pin-form");
+      pinForm.addListener("submit", () => this._confirmTwoFactor(), this);
 
       this.__modalError = new ville.ui.typography.Text("", "small");
       this.__modalError.setStyles({
@@ -255,27 +285,7 @@ ville.Class.define("vuiapp.pages.settings.TwoFactor", {
       });
       this.__modalError.exclude();
 
-      pinGroup.add(pinLbl, this.__pinInput, this.__modalError);
-
-      const btnRow = new ville.ui.layout.HGroup();
-      btnRow.setJustify("flex-end");
-      btnRow.setGap("sm");
-      btnRow.setStyles({ width: "100%" });
-
-      const btnCancel = new ville.ui.form.Button("Cancel").set({
-        variant: "outline"
-      });
-      btnCancel.setSize("sm");
-      btnCancel.addListener("execute", () => this.__setupModal.close("cancel"));
-
-      const btnConfirm = new ville.ui.form.Button("Confirm").set({
-        variant: "filled"
-      });
-      btnConfirm.setSize("sm");
-      btnConfirm.addListener("execute", () => this._confirmTwoFactor(), this);
-
-      btnRow.add(btnCancel, btnConfirm);
-      body.add(intro, this.__qrContainer, secretBox, pinGroup, btnRow);
+      body.add(intro, this.__qrContainer, secretBox, this.__modalError, pinFormRenderer);
       this.__setupModal.add(body);
     },
 

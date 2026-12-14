@@ -52,69 +52,69 @@ ville.Class.define("vuiapp.pages.auth.ConfirmPassword", {
     statusMsg.setStyle("text-align", "center");
     statusMsg.exclude();
 
-    const pwGroup = new ville.ui.core.Box("div");
-    pwGroup.addClass("vui-field-group");
+    const authUserEmail = routing.getCurrentPage()?.props?.auth?.user?.email || "";
+    const form = new ville.ui.form.Form();
+
     const passwordField = new ville.ui.form.PasswordField();
     passwordField.setPlaceholder("Password");
     passwordField.set({ required: true });
-    passwordField.getContentElement().setAttribute("autocomplete", "current-password");
+    passwordField.setAutoComplete("current-password");
     const passwordInputGroup = new ville.ui.form.InputGroup(passwordField, {
       variant: "primary",
       showPasswordToggle: true
     });
-    pwGroup.add(new ville.ui.basic.Label("Password"), passwordInputGroup);
+    form.add(passwordInputGroup, "Password", null, "password");
 
     const confirmBtn = new ville.ui.form.Button("Confirm password").set({
       variant: "filled"
     });
-    confirmBtn.addClass("vui-full-btn");
+    form.addButton(confirmBtn, { type: "submit" });
+
+    const formRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "stretch",
+      autocompleteUsername: authUserEmail || "user"
+    });
 
     let isSubmitting = false;
-    const submitConfirm = () => {
-      if (isSubmitting) return;
-      statusMsg.exclude();
-      const pw = passwordField.getValue() || "";
-      if (!pw) {
-        statusMsg.setText("Please enter your password.");
-        statusMsg.show();
-        return;
-      }
-      isSubmitting = true;
-      routing.getRouter().visit("/user/confirm-password", {
-        method: "post",
-        data: { password: pw },
-        onSuccess: (nextPage) => {
-          isSubmitting = false;
-          passwordField.setValue("");
-          if (nextPage && nextPage.component) {
-            const app = ville.core.Init.getApplication();
-            routing.setCurrentPage(nextPage);
-            app.initAppShell();
-          } else {
-            window.location.href = "/settings/two-factor";
-          }
-        },
-        onError: (errors) => {
-          isSubmitting = false;
-          const firstErr =
-            (errors && (errors.password || errors.message)) ||
-            (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
-            "The provided password does not match our records.";
-          statusMsg.setText(String(firstErr));
+    form.addListener(
+      "submit",
+      () => {
+        if (isSubmitting) return;
+        statusMsg.exclude();
+        const pw = passwordField.getValue() || "";
+        if (!pw) {
+          statusMsg.setText("Please enter your password.");
           statusMsg.show();
+          return;
         }
-      });
-    };
-
-    confirmBtn.addListener("execute", submitConfirm, this);
-
-    const formEl = new ville.ui.core.Box("form");
-    formEl.setStyles({ display: "flex", flexDirection: "column", gap: "16px", width: "100%" });
-    formEl.getContentElement().addListener("submit", (e) => {
-      if (e && typeof e.preventDefault === "function") e.preventDefault();
-      submitConfirm();
-    });
-    formEl.add(pwGroup, confirmBtn);
+        isSubmitting = true;
+        routing.getRouter().visit("/user/confirm-password", {
+          method: "post",
+          data: { password: pw },
+          onSuccess: (nextPage) => {
+            isSubmitting = false;
+            passwordField.setValue("");
+            if (nextPage && nextPage.component) {
+              const app = ville.core.Init.getApplication();
+              routing.setCurrentPage(nextPage);
+              app.initAppShell();
+            } else {
+              window.location.href = "/settings/two-factor";
+            }
+          },
+          onError: (errors) => {
+            isSubmitting = false;
+            const firstErr =
+              (errors && (errors.password || errors.message)) ||
+              (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
+              "The provided password does not match our records.";
+            statusMsg.setText(String(firstErr));
+            statusMsg.show();
+          }
+        });
+      },
+      this
+    );
 
     const footerRow = new ville.ui.core.Box("div");
     footerRow.addClass("vui-auth-footer");
@@ -128,7 +128,7 @@ ville.Class.define("vuiapp.pages.auth.ConfirmPassword", {
 
     const card = new ville.ui.core.Paper();
     card.addClass("vui-auth-card");
-    card.add(headingBox, statusMsg, formEl, footerRow);
+    card.add(headingBox, statusMsg, formRenderer, footerRow);
 
     this.add(card);
   }

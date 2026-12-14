@@ -73,8 +73,21 @@ ville.Class.define("vuiapp.pages.auth.Login", {
       variant: "primary",
       showPasswordToggle: true
     });
+
+    const forgotLink = new ville.ui.navigation.Anchor("Forgot your password?");
+    forgotLink.setSize("xs");
+    forgotLink.setHref("/forgot-password");
+    forgotLink.addListener(
+      "click",
+      (e) => {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        ville.core.Init.getApplication().LoadStackPart("auth.ForgotPassword", this);
+      },
+      this
+    );
     form.add(passwordGroup, "Password", null, "password", null, {
-      complexity: "password"
+      complexity: "password",
+      rightAccessory: forgotLink
     });
 
     const rememberMe = new ville.ui.form.CheckBox("Remember me");
@@ -85,12 +98,11 @@ ville.Class.define("vuiapp.pages.auth.Login", {
     const loginButton = new ville.ui.form.Button("Log in").set({
       variant: "filled"
     });
-    form.addButton(loginButton);
+    form.addButton(loginButton, { type: "submit" });
 
-    const loginFormRenderer = new vuiapp.components.form.renderer.LoginForm(
-      form,
-      this
-    );
+    const loginFormRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "stretch"
+    });
     const formController = new ville.data.controller.Form(null, form);
     formController.createModel();
 
@@ -98,53 +110,43 @@ ville.Class.define("vuiapp.pages.auth.Login", {
     const submitLogin = () => {
       if (isSubmitting) return;
       statusMsg.exclude();
-      if (form.validate()) {
-        isSubmitting = true;
-        const model = formController.getModel();
-        const payload = {
-          email: emailField.getValue() || (model.getEmail ? model.getEmail() : ""),
-          password:
-            passwordField.getValue() || (model.getPassword ? model.getPassword() : ""),
-          remember: Boolean(
-            rememberMe.getValue() || (model.getRemember ? model.getRemember() : false)
-          )
-        };
-        routing.getRouter().visit("/login", {
-          method: "post",
-          data: payload,
-          replace: false,
-          onSuccess: (nextPage) => {
-            isSubmitting = false;
-            if (nextPage?.props?.auth?.user) {
-              const app = ville.core.Init.getApplication();
-              routing.setCurrentPage(nextPage);
-              app.initAppShell();
-            } else {
-              window.location.href = "/dashboard";
-            }
-          },
-          onError: (errors) => {
-            isSubmitting = false;
-            const firstErr =
-              (errors && (errors.email || errors.password || errors.message)) ||
-              (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
-              "Unable to sign in. Please check your credentials.";
-            statusMsg.setText(String(firstErr));
-            statusMsg.show();
+      isSubmitting = true;
+      const model = formController.getModel();
+      const payload = {
+        email: emailField.getValue() || (model.getEmail ? model.getEmail() : ""),
+        password:
+          passwordField.getValue() || (model.getPassword ? model.getPassword() : ""),
+        remember: Boolean(
+          rememberMe.getValue() || (model.getRemember ? model.getRemember() : false)
+        )
+      };
+      routing.getRouter().visit("/login", {
+        method: "post",
+        data: payload,
+        replace: false,
+        onSuccess: (nextPage) => {
+          isSubmitting = false;
+          if (nextPage?.props?.auth?.user) {
+            const app = ville.core.Init.getApplication();
+            routing.setCurrentPage(nextPage);
+            app.initAppShell();
+          } else {
+            window.location.href = "/dashboard";
           }
-        });
-      }
+        },
+        onError: (errors) => {
+          isSubmitting = false;
+          const firstErr =
+            (errors && (errors.email || errors.password || errors.message)) ||
+            (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
+            "Unable to sign in. Please check your credentials.";
+          statusMsg.setText(String(firstErr));
+          statusMsg.show();
+        }
+      });
     };
 
-    loginButton.addListener("execute", submitLogin, this);
-    loginFormRenderer.getContentElement().addListener(
-      "submit",
-      (e) => {
-        if (e && typeof e.preventDefault === "function") e.preventDefault();
-        submitLogin();
-      },
-      this
-    );
+    form.addListener("submit", submitLogin, this);
 
     const noAcctRow = new ville.ui.core.Box("div");
     noAcctRow.addClass("vui-auth-footer");

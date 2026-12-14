@@ -25,46 +25,51 @@ ville.Class.define("vuiapp.pages.settings.Password", {
     );
     sub.setStyles({ color: "var(--vui-text-secondary)", fontSize: "0.875rem", margin: "0" });
 
-    const curGroup = new ville.ui.core.Box("div");
-    curGroup.addClass("vui-field-group");
+    const authUserEmail = routing.getCurrentPage()?.props?.auth?.user?.email || "";
+    const form = new ville.ui.form.Form();
+
     const currentPassword = new ville.ui.form.PasswordField();
     currentPassword.setPlaceholder("Current password");
-    currentPassword.getContentElement().setAttribute("autocomplete", "current-password");
+    currentPassword.set({ required: true });
+    currentPassword.setAutoComplete("current-password");
     const curInputGroup = new ville.ui.form.InputGroup(currentPassword, {
       variant: "primary",
       showPasswordToggle: true
     });
-    curGroup.add(new ville.ui.basic.Label("Current password"), curInputGroup);
+    form.add(curInputGroup, "Current password", null, "current_password");
 
-    const newGroup = new ville.ui.core.Box("div");
-    newGroup.addClass("vui-field-group");
     const newPassword = new ville.ui.form.PasswordField();
     newPassword.setPlaceholder("New password");
-    newPassword.getContentElement().setAttribute("autocomplete", "new-password");
+    newPassword.set({ required: true });
+    newPassword.setAutoComplete("new-password");
     const newInputGroup = new ville.ui.form.InputGroup(newPassword, {
       variant: "primary",
       showPasswordToggle: true
     });
-    newGroup.add(new ville.ui.basic.Label("New password"), newInputGroup);
+    form.add(newInputGroup, "New password", null, "password");
 
-    const confirmGroup = new ville.ui.core.Box("div");
-    confirmGroup.addClass("vui-field-group");
     const confirmPassword = new ville.ui.form.PasswordField();
     confirmPassword.setPlaceholder("Confirm password");
-    confirmPassword.getContentElement().setAttribute("autocomplete", "new-password");
+    confirmPassword.set({ required: true });
+    confirmPassword.setAutoComplete("new-password");
     const confirmInputGroup = new ville.ui.form.InputGroup(confirmPassword, {
       variant: "primary",
       showPasswordToggle: true
     });
-    confirmGroup.add(new ville.ui.basic.Label("Confirm password"), confirmInputGroup);
+    form.add(confirmInputGroup, "Confirm password", null, "password_confirmation");
 
-    const actionsRow = new ville.ui.layout.HGroup();
-    actionsRow.setGap("sm");
     const saveBtn = new ville.ui.form.Button("Save password").set({
       variant: "filled"
     });
-    saveBtn.addListener(
-      "execute",
+    form.addButton(saveBtn, { type: "submit" });
+
+    const formRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "start",
+      autocompleteUsername: authUserEmail || "user"
+    });
+
+    form.addListener(
+      "submit",
       () => {
         routing.getRouter().visit("/settings/password", {
           method: "put",
@@ -77,9 +82,8 @@ ville.Class.define("vuiapp.pages.settings.Password", {
       },
       this
     );
-    actionsRow.add(saveBtn);
 
-    formStack.add(heading, sub, curGroup, newGroup, confirmGroup, actionsRow);
+    formStack.add(heading, sub, formRenderer);
     this.add(formStack);
   }
 });

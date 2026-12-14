@@ -52,55 +52,59 @@ ville.Class.define("vuiapp.pages.auth.Register", {
     statusMsg.setStyle("text-align", "center");
     statusMsg.exclude();
 
-    const nameGroup = new ville.ui.core.Box("div");
-    nameGroup.addClass("vui-field-group");
+    const form = new ville.ui.form.Form();
+
     const nameField = new ville.ui.form.TextField();
     nameField.setPlaceholder("Full name");
     nameField.set({ required: true });
     nameField.setStyles({ width: "100%" });
-    nameGroup.add(new ville.ui.basic.Label("Name"), nameField);
+    nameField.setAutoComplete("name");
+    form.add(nameField, "Name", null, "name");
 
-    const emailGroup = new ville.ui.core.Box("div");
-    emailGroup.addClass("vui-field-group");
     const emailField = new ville.ui.form.TextField();
     emailField.setPlaceholder("email@example.com");
     emailField.set({ required: true });
     emailField.setStyles({ width: "100%" });
     emailField.getContentElement().setAttribute("type", "email");
-    emailGroup.add(new ville.ui.basic.Label("Email address"), emailField);
+    emailField.setAutoComplete("email");
+    form.add(emailField, "Email address", null, "email");
 
-    const passwordFieldGroup = new ville.ui.core.Box("div");
-    passwordFieldGroup.addClass("vui-field-group");
     const passwordField = new ville.ui.form.PasswordField();
     passwordField.setPlaceholder("Password");
     passwordField.set({ required: true });
-    passwordField.getContentElement().setAttribute("autocomplete", "new-password");
+    passwordField.setAutoComplete("new-password");
     const passwordGroup = new ville.ui.form.InputGroup(passwordField, {
       variant: "primary",
       showPasswordToggle: true
     });
-    passwordFieldGroup.add(new ville.ui.basic.Label("Password"), passwordGroup);
+    form.add(passwordGroup, "Password", null, "password");
 
-    const confirmFieldGroup = new ville.ui.core.Box("div");
-    confirmFieldGroup.addClass("vui-field-group");
     const confirmField = new ville.ui.form.PasswordField();
     confirmField.setPlaceholder("Confirm password");
     confirmField.set({ required: true });
-    confirmField.getContentElement().setAttribute("autocomplete", "new-password");
+    confirmField.setAutoComplete("new-password");
     const confirmGroup = new ville.ui.form.InputGroup(confirmField, {
       variant: "primary",
       showPasswordToggle: true
     });
-    confirmFieldGroup.add(new ville.ui.basic.Label("Confirm password"), confirmGroup);
+    form.add(confirmGroup, "Confirm password", null, "password_confirmation");
 
     const createBtn = new ville.ui.form.Button("Create account").set({
       variant: "filled"
     });
-    createBtn.addClass("vui-full-btn");
-    createBtn.addListener(
-      "execute",
+    form.addButton(createBtn, { type: "submit" });
+
+    const formRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "stretch"
+    });
+
+    let isSubmitting = false;
+    form.addListener(
+      "submit",
       () => {
+        if (isSubmitting) return;
         statusMsg.exclude();
+        isSubmitting = true;
         routing.getRouter().visit("/register", {
           method: "post",
           data: {
@@ -110,6 +114,7 @@ ville.Class.define("vuiapp.pages.auth.Register", {
             password_confirmation: confirmField.getValue()
           },
           onSuccess: (nextPage) => {
+            isSubmitting = false;
             if (nextPage?.props?.auth?.user) {
               const app = ville.core.Init.getApplication();
               routing.setCurrentPage(nextPage);
@@ -119,7 +124,9 @@ ville.Class.define("vuiapp.pages.auth.Register", {
             }
           },
           onError: (errors) => {
+            isSubmitting = false;
             const firstErr =
+              (errors && (errors.name || errors.email || errors.password || errors.message)) ||
               (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
               "Unable to create account. Please check your details.";
             statusMsg.setText(String(firstErr));
@@ -147,16 +154,7 @@ ville.Class.define("vuiapp.pages.auth.Register", {
 
     const card = new ville.ui.core.Paper();
     card.addClass("vui-auth-card");
-    card.add(
-      headingBox,
-      statusMsg,
-      nameGroup,
-      emailGroup,
-      passwordFieldGroup,
-      confirmFieldGroup,
-      createBtn,
-      footerRow
-    );
+    card.add(headingBox, statusMsg, formRenderer, footerRow);
 
     this.add(card);
   }

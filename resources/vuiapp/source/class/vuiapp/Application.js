@@ -88,6 +88,11 @@ ville.Class.define("vuiapp.Application", {
         () => {
           if (!this.__stack) {
             this.__stack = new ville.ui.container.Stack();
+            this.__stack.addListener("changeSelection", (e) => {
+              const sel = e.getData && e.getData();
+              const active = Array.isArray(sel) ? sel[0] : sel;
+              this._syncDocumentTitle(active);
+            });
             this.getRoot().add(this.__stack, { edge: 0 });
           }
           let pageInstance = this.getLoadedStackPart(normalizedPart);
@@ -99,6 +104,7 @@ ville.Class.define("vuiapp.Application", {
             this.__stack.add(pageInstance);
           }
           this.__stack.setSelection([pageInstance]);
+          this._syncDocumentTitle(pageInstance);
         },
         this
       );
@@ -220,12 +226,26 @@ ville.Class.define("vuiapp.Application", {
       return null;
     },
 
+    _syncDocumentTitle(page) {
+      if (typeof document === "undefined" || !page) return;
+      const pageName =
+        typeof page.getPageName === "function" ? page.getPageName() : null;
+      if (pageName) {
+        document.title = `${pageName} - Laravel`;
+      }
+    },
+
     LoadStackPart(component, callingPage) {
       ville.io.PartLoader.require(
         [component],
         () => {
           if (!this.__stack) {
             this.__stack = new ville.ui.container.Stack();
+            this.__stack.addListener("changeSelection", (e) => {
+              const sel = e.getData && e.getData();
+              const active = Array.isArray(sel) ? sel[0] : sel;
+              this._syncDocumentTitle(active);
+            });
             this.getRoot().add(this.__stack, { edge: 0 });
           }
           let compPage = this.getLoadedStackPart(component);
@@ -236,9 +256,11 @@ ville.Class.define("vuiapp.Application", {
             this.__stack.add(compPage);
           }
           this.__stack.setSelection([compPage]);
+          this._syncDocumentTitle(compPage);
           if (callingPage && typeof callingPage.getPageUrl === "function") {
             this.__routing.on(callingPage.getPageUrl(), () => {
               this.__stack.setSelection([callingPage]);
+              this._syncDocumentTitle(callingPage);
             });
           }
           this.__routing.getRouter().push({ url: compPage.getPageUrl() });

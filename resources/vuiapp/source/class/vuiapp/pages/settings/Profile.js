@@ -27,23 +27,30 @@ ville.Class.define("vuiapp.pages.settings.Profile", {
     const sub = new ville.ui.typography.Text("Update your name and email address");
     sub.setStyles({ color: "var(--vui-text-secondary)", fontSize: "0.875rem", margin: "0" });
 
-    const nameGroup = new ville.ui.core.Box("div");
-    nameGroup.addClass("vui-field-group");
+    const form = new ville.ui.form.Form();
+
     const nameField = new ville.ui.form.TextField(authUser.name || "");
     nameField.setPlaceholder("Full name");
-    nameGroup.add(new ville.ui.basic.Label("Name"), nameField);
+    nameField.set({ required: true });
+    nameField.setAutoComplete("name");
+    form.add(nameField, "Name", null, "name");
 
-    const emailGroup = new ville.ui.core.Box("div");
-    emailGroup.addClass("vui-field-group");
     const emailField = new ville.ui.form.TextField(authUser.email || "");
     emailField.setPlaceholder("Email address");
-    emailGroup.add(new ville.ui.basic.Label("Email address"), emailField);
+    emailField.set({ required: true });
+    emailField.getContentElement().setAttribute("type", "email");
+    emailField.setAutoComplete("email");
+    form.add(emailField, "Email address", null, "email");
 
-    const actionsRow = new ville.ui.layout.HGroup();
-    actionsRow.setGap("sm");
     const saveBtn = new ville.ui.form.Button("Save").set({ variant: "filled" });
-    saveBtn.addListener(
-      "execute",
+    form.addButton(saveBtn, { type: "submit" });
+
+    const formRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "start"
+    });
+
+    form.addListener(
+      "submit",
       () => {
         routing.getRouter().visit("/settings/profile", {
           method: "patch",
@@ -55,9 +62,8 @@ ville.Class.define("vuiapp.pages.settings.Profile", {
       },
       this
     );
-    actionsRow.add(saveBtn);
 
-    formStack.add(heading, sub, nameGroup, emailGroup, actionsRow);
+    formStack.add(heading, sub, formRenderer);
     this.add(formStack);
   }
 });

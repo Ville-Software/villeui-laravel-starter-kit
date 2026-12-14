@@ -51,27 +51,37 @@ ville.Class.define("vuiapp.pages.auth.ForgotPassword", {
     statusMsg.setStyle("text-align", "center");
     statusMsg.exclude();
 
-    const emailGroup = new ville.ui.core.Box("div");
-    emailGroup.addClass("vui-field-group");
+    const form = new ville.ui.form.Form();
+
     const emailField = new ville.ui.form.TextField();
     emailField.setPlaceholder("email@example.com");
     emailField.set({ required: true });
     emailField.setStyles({ width: "100%" });
     emailField.getContentElement().setAttribute("type", "email");
-    emailGroup.add(new ville.ui.basic.Label("Email address"), emailField);
+    emailField.setAutoComplete("email");
+    form.add(emailField, "Email address", null, "email");
 
     const sendBtn = new ville.ui.form.Button("Email password reset link").set({
       variant: "filled"
     });
-    sendBtn.addClass("vui-full-btn");
-    sendBtn.addListener(
-      "execute",
+    form.addButton(sendBtn, { type: "submit" });
+
+    const formRenderer = new ville.ui.form.renderer.Single(form, {
+      buttonAlign: "stretch"
+    });
+
+    let isSubmitting = false;
+    form.addListener(
+      "submit",
       () => {
+        if (isSubmitting) return;
         statusMsg.exclude();
+        isSubmitting = true;
         routing.getRouter().visit("/forgot-password", {
           method: "post",
           data: { email: emailField.getValue() },
           onSuccess: (nextPage) => {
+            isSubmitting = false;
             statusMsg.setStyle("color", "#16a34a");
             statusMsg.setText(
               (nextPage && nextPage.props && nextPage.props.status) ||
@@ -80,7 +90,9 @@ ville.Class.define("vuiapp.pages.auth.ForgotPassword", {
             statusMsg.show();
           },
           onError: (errors) => {
+            isSubmitting = false;
             const firstErr =
+              (errors && (errors.email || errors.message)) ||
               (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
               "Unable to send password reset link.";
             statusMsg.setStyle("color", "#dc2626");
@@ -109,7 +121,7 @@ ville.Class.define("vuiapp.pages.auth.ForgotPassword", {
 
     const card = new ville.ui.core.Paper();
     card.addClass("vui-auth-card");
-    card.add(headingBox, statusMsg, emailGroup, sendBtn, footerRow);
+    card.add(headingBox, statusMsg, formRenderer, footerRow);
 
     this.add(card);
   }

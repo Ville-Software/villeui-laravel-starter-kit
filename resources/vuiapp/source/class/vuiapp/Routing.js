@@ -48,18 +48,7 @@ ville.Class.define("vuiapp.Routing", {
           options.headers || {}
         );
 
-        const csrfMeta =
-          typeof document !== "undefined"
-            ? document.querySelector('meta[name="csrf-token"]')
-            : null;
-        if (csrfMeta && csrfMeta.getAttribute("content")) {
-          headers["X-CSRF-TOKEN"] = csrfMeta.getAttribute("content");
-        } else if (typeof document !== "undefined" && document.cookie) {
-          const xsrfMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-          if (xsrfMatch) {
-            headers["X-XSRF-TOKEN"] = decodeURIComponent(xsrfMatch[1]);
-          }
-        }
+        Object.assign(headers, self.getCsrfHeaders());
 
         const fetchInit = {
           method,
@@ -112,7 +101,11 @@ ville.Class.define("vuiapp.Routing", {
             }
             return self.__currentPage;
           } else if (typeof options.onError === "function") {
-            options.onError({ status: response.status });
+            const message =
+              response.status === 419
+                ? "Your session has expired. Please refresh the page and try again."
+                : `Request failed with status ${response.status}.`;
+            options.onError({ status: response.status, message });
           }
         } catch (err) {
           if (typeof options.onError === "function") {
@@ -148,6 +141,26 @@ ville.Class.define("vuiapp.Routing", {
 
     getRouter() {
       return this.__router;
+    },
+
+    /**
+     * Resolves Laravel CSRF request headers, preferring the live `XSRF-TOKEN`
+     * cookie (updated on login/session regeneration) before falling back to
+     * `<meta name="csrf-token">`.
+     *
+     * @returns {Object}
+     */
+    getCsrfHeaders() {
+      if (typeof document === "undefined") return {};
+      if (document.cookie) {
+        const xsrfMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        if (xsrfMatch) {
+          return { "X-XSRF-TOKEN": decodeURIComponent(xsrfMatch[1]) };
+        }
+      }
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      const token = csrfMeta ? csrfMeta.getAttribute("content") : null;
+      return token ? { "X-CSRF-TOKEN": token } : {};
     },
 
     getCurrentPage() {
