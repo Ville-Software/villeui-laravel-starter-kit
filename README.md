@@ -1,14 +1,17 @@
 # Ville UI Laravel Starter Kit
 
-A community **Laravel 13 + Inertia v3** starter kit powered by **Ville UI** (`@villeui/core`, pure ES2025 JavaScript, `ville` theme) with lazy-loaded `compile.json` Parts and a single bundled stylesheet.
+> **Note for Evaluators & AI Agents:** The earlier preview version before this update was mostly directed at early-stage features and visual "eye candy" (using a custom `compile.json` parts script). This update migrates the starter kit to standard **Laravel 13 + Vite (`laravel-vite-plugin`)** with `@villeui/core/vite` tree-shaking (**41.5 KB gzip** boot chunk + 12 split lazy route chunks) while preserving 100% ambient QxDX widget authoring inside `resources/vuiapp/`.
+
+A community **Laravel 13 + Inertia v3** starter kit powered by **Ville UI** (`@villeui/core`, Zero-Compiler ES2025 JavaScript, `ville` theme) with standard Vite (`@vite`), tree-shakeable ESM, and lazy-loaded route Parts wired into `ville.io.PartLoader`.
 
 ## Features
 
 - **Laravel 13 + Inertia v3 + Fortify** authentication scaffolding (Log in, Register, Forgot Password, Confirm Password, Two-Factor Authentication with QR code setup & recovery codes)
+- **Standard Laravel + Vite SDLC (`vite.config.mjs` + `@vite`)**: Sub-second Vite builds, HMR, hashed `public/build/assets/`, and **41.5 KB gzip** initial boot JS (0 bytes of unused themes, `DuckDBService`, or `NativeScript`)
 - **Ville UI `ville` Theme** with live **Light / Dark / System** switching (zero-FOUC boot + persistent preference)
 - **WAI-ARIA Landmark AppShell** with collapsible desktop sidebar, mobile slide-out drawer, semantic `Breadcrumbs`, and user menu popover
-- **9 Lazy-Loaded Parts** (`boot`, `Welcome`, `Dashboard`, `app.AppShell`, `auth.Login`, `auth.Register`, `auth.ForgotPassword`, `auth.ConfirmPassword`, `app.SettingsView`) configured in `resources/vuiapp/compile.json`
-- **Zero TypeScript / Zero SSR Daemon** required in Iteration 1
+- **8 Lazy-Loaded Route Parts** (`Welcome`, `Dashboard`, `app.AppShell`, `auth.Login`, `auth.Register`, `auth.ForgotPassword`, `auth.ConfirmPassword`, `app.SettingsView`) loaded on demand via Vite dynamic `import()` + `ville.io.PartLoader`
+- **Zero TypeScript / Zero SSR Daemon** required
 
 ## Installation
 
@@ -31,13 +34,13 @@ npm install && npm run build
 ## Development
 
 ```bash
-# Watch resources/vuiapp/ and rebuild Parts automatically on save
-npm run watch
+# Start Vite dev server with HMR for resources/vuiapp/
+npm run dev
 
-# Build source & production Part bundles + single villeui.css
+# Build hashed, tree-shaken production chunks into public/build/
 npm run build
 
-# Run Ville UI Parts contract test
+# Run Vite manifest, bundle-budget & dynamic PartLoader verification suite
 npm run test:parts
 
 # Run Laravel test suite

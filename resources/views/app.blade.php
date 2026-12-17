@@ -801,17 +801,8 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        {{-- Ville UI Single Bundled CSS File --}}
-        @php
-            $vuiCssPath = public_path('compiled/source/vuiapp/villeui.css');
-            $vuiJsPath = public_path('compiled/source/vuiapp/index.js');
-            $vuiCssVer = file_exists($vuiCssPath) ? filemtime($vuiCssPath) : time();
-            $vuiJsVer = file_exists($vuiJsPath) ? filemtime($vuiJsPath) : time();
-        @endphp
-        <link rel="stylesheet" href="/compiled/source/vuiapp/villeui.css?v={{ $vuiCssVer }}">
-
-        {{-- Ville UI Parts-Enabled Boot Bundle --}}
-        <script type="text/javascript" src="/compiled/source/vuiapp/index.js?v={{ $vuiJsVer }}" defer></script>
+        {{-- Ville UI Laravel 13 + Vite Entrypoint (Tree-Shakeable ESM + Dynamic PartLoader Chunks) --}}
+        @vite(['resources/vuiapp/app.js'])
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>

@@ -3,15 +3,18 @@
   "name": "@villesoftware/villeui-laravel-starter-kit",
   "version": "1.0.0",
   "private": true,
-  "description": "Ville UI v1.0.0 (Guadalupe) Laravel 13 + Inertia Starter Kit — Iteration 1 (Parts-Based compile.json, Single Bundled CSS, No SSR)",
+  "description": "Ville UI v1.0.0 (Guadalupe) Laravel 13 + Inertia Starter Kit — Standard Laravel + Vite Tree-Shakeable ESM & Dynamic PartLoader Chunks",
   "scripts": {
-    "dev": "node tools/build-vuiapp-parts.js",
-    "watch": "node tools/watch-vuiapp.js",
-    "build": "node tools/build-vuiapp-parts.js && node tools/build-vuiapp-parts.js --build",
+    "dev": "vite",
+    "build": "vite build",
     "test:parts": "node tools/test-vuiapp-parts.js"
   },
   "dependencies": {
     "@inertiajs/core": "^3.9.1",
-    "@villeui/core": "1.0.0"
+    "@villeui/core": "file:../ville"
+  },
+  "devDependencies": {
+    "laravel-vite-plugin": "^1.2.0",
+    "vite": "^6.2.0"
   }
 }
