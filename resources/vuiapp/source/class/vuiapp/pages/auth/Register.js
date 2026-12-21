@@ -125,10 +125,20 @@ ville.Class.define("vuiapp.pages.auth.Register", {
           },
           onError: (errors) => {
             isSubmitting = false;
-            const firstErr =
-              (errors && (errors.name || errors.email || errors.password || errors.message)) ||
-              (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
-              "Unable to create account. Please check your details.";
+            let firstErr = null;
+            if (typeof form.applyServerErrors === "function") {
+              const normalized = form.applyServerErrors(errors, "laravel");
+              firstErr =
+                Object.values(normalized.fieldErrors || {})[0] ||
+                (normalized.formErrors && normalized.formErrors[0]) ||
+                null;
+            }
+            if (!firstErr) {
+              firstErr =
+                (errors && (errors.name || errors.email || errors.password || errors.message)) ||
+                (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
+                "Unable to create account. Please check your details.";
+            }
             statusMsg.setText(String(firstErr));
             statusMsg.show();
           }

@@ -136,10 +136,20 @@ ville.Class.define("vuiapp.pages.auth.Login", {
         },
         onError: (errors) => {
           isSubmitting = false;
-          const firstErr =
-            (errors && (errors.email || errors.password || errors.message)) ||
-            (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
-            "Unable to sign in. Please check your credentials.";
+          let firstErr = null;
+          if (typeof form.applyServerErrors === "function") {
+            const normalized = form.applyServerErrors(errors, "laravel");
+            firstErr =
+              Object.values(normalized.fieldErrors || {})[0] ||
+              (normalized.formErrors && normalized.formErrors[0]) ||
+              null;
+          }
+          if (!firstErr) {
+            firstErr =
+              (errors && (errors.email || errors.password || errors.message)) ||
+              (errors && typeof errors === "object" ? Object.values(errors)[0] : null) ||
+              "Unable to sign in. Please check your credentials.";
+          }
           statusMsg.setText(String(firstErr));
           statusMsg.show();
         }
