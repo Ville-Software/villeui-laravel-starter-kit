@@ -3,7 +3,7 @@
  *
  * Iteration 1:
  *  - Client-side Inertia root (`#app[data-page]`), zero SSR.
- *  - Divided into 9 on-demand Parts as defined in `resources/vuiapp/compile.json`
+ *  - Divided into lazy on-demand route Parts via `PartLoader` + Vite dynamic `import()` (`resources/vuiapp/app.js`)
  *    (`boot`, `Welcome`, `Dashboard`, `app.AppShell`, `auth.Login`, `auth.Register`,
  *    `auth.ForgotPassword`, `auth.ConfirmPassword`, `app.SettingsView`), loaded
  *    lazily via `ville.io.PartLoader.require([partName], ...)`.

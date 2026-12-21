@@ -17,7 +17,7 @@ ville.Mixin.define("vuiapp.pages.MPage", {
       init: null
     },
 
-    /** Associated Inertia component & compile.json Part name */
+    /** Associated Inertia component & PartLoader route Part name */
     componentName: {
       check: "String",
       nullable: true,
