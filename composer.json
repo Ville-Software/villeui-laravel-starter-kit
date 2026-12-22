@@ -3,6 +3,7 @@
     "name": "villesoftware/villeui-laravel-starter-kit",
     "type": "project",
     "description": "The Ville UI community starter kit for Laravel 13 and Inertia.",
+    "homepage": "https://villeui.com",
     "keywords": [
         "laravel",
         "starter-kit",
@@ -11,6 +12,16 @@
         "framework"
     ],
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Chris Eskew",
+            "homepage": "https://villesoftware.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Ville-Software/villeui-laravel-starter-kit/issues",
+        "source": "https://github.com/Ville-Software/villeui-laravel-starter-kit"
+    },
     "require": {
         "php": "^8.3",
         "inertiajs/inertia-laravel": "^3.0",

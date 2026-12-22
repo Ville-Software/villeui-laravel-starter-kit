@@ -1,13 +1,11 @@
 # Ville UI Laravel Starter Kit
 
-> **Note for Evaluators & AI Agents:** The earlier preview version before this update was mostly directed at early-stage features and visual "eye candy" (using a custom `compile.json` parts script). This update migrates the starter kit to standard **Laravel 13 + Vite (`laravel-vite-plugin`)** with `@villeui/core/vite` tree-shaking (**41.5 KB gzip** boot chunk + 12 split lazy route chunks) while preserving 100% ambient QxDX widget authoring inside `resources/vuiapp/`.
-
-A community **Laravel 13 + Inertia v3** starter kit powered by **Ville UI** (`@villeui/core`, Zero-Compiler ES2025 JavaScript, `ville` theme) with standard Vite (`@vite`), tree-shakeable ESM, and lazy-loaded route Parts wired into `ville.io.PartLoader`.
+A community **Laravel 13 + Inertia v3 + Fortify** starter kit powered by **Ville UI** (`@villeui/core` v1.0.0 *Guadalupe* — Zero-Compiler ES2025 JavaScript, `ville` theme) with standard Vite 6 (`@vite`), tree-shakeable ESM, lazy-loaded route Parts wired into `ville.io.PartLoader`, and `Form#applyServerErrors()` Laravel 422 validation handling.
 
 ## Features
 
 - **Laravel 13 + Inertia v3 + Fortify** authentication scaffolding (Log in, Register, Forgot Password, Confirm Password, Two-Factor Authentication with QR code setup & recovery codes)
-- **Standard Laravel + Vite SDLC (`vite.config.mjs` + `@vite`)**: Sub-second Vite builds, HMR, hashed `public/build/assets/`, and **41.5 KB gzip** initial boot JS (0 bytes of unused themes, `DuckDBService`, or `NativeScript`)
+- **Standard Laravel + Vite SDLC (`vite.config.mjs` + `@vite`)**: Sub-second Vite builds, HMR, hashed `public/build/assets/`, and **42.0 KB gzip** initial boot JS (0 bytes of unused themes, `DuckDBService`, or `NativeScript`)
 - **Ville UI `ville` Theme** with live **Light / Dark / System** switching (zero-FOUC boot + persistent preference)
 - **WAI-ARIA Landmark AppShell** with collapsible desktop sidebar, mobile slide-out drawer, semantic `Breadcrumbs`, and user menu popover
 - **8 Lazy-Loaded Route Parts** (`Welcome`, `Dashboard`, `app.AppShell`, `auth.Login`, `auth.Register`, `auth.ForgotPassword`, `auth.ConfirmPassword`, `app.SettingsView`) loaded on demand via Vite dynamic `import()` + `ville.io.PartLoader`
