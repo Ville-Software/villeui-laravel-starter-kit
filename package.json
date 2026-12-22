@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@inertiajs/core": "^3.9.1",
-    "@villeui/core": "file:../ville"
+    "@villeui/core": "^1.0.0"
   },
   "devDependencies": {
     "laravel-vite-plugin": "^1.2.0",
